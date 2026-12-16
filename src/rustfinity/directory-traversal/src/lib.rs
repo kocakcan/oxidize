@@ -31,7 +31,10 @@ pub fn list_files(dir: &Path) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing a `Vec<PathBuf>` of directory paths, or an `io::Error`
 pub fn list_directories(dir: &Path) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    unimplemented!()
+    fs::read_dir(dir)?
+        .map(|entry| entry.map(|e| e.path()))
+        .filter(|p| p.as_ref().map_or(true, |p| p.is_dir()))
+        .collect()
 }
 
 /// Recursively lists all files and directories in a directory tree.
