@@ -48,7 +48,17 @@ pub fn list_directories(dir: &Path) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing a `Vec<PathBuf>` of all paths (files and directories), or an `io::Error`
 pub fn list_all_recursive(dir: &Path) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    unimplemented!()
+    let mut results = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        results.push(path.clone());
+        if path.is_dir() {
+            let mut sub_results = list_all_recursive(&path)?;
+            results.append(&mut sub_results);
+        }
+    }
+    Ok(results)
 }
 
 /// Finds all files with a given extension recursively.
