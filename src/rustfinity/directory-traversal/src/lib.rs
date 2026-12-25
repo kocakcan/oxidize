@@ -14,9 +14,15 @@ use std::path::{Path, PathBuf};
 /// A `Result` containing a `Vec<PathBuf>` of file paths, or an `io::Error`
 pub fn list_files(dir: &Path) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    fs::read_dir(dir)?
-        .map(|entry| entry.map(|e| e.path()))
-        .collect()
+    let mut files = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_file() {
+            files.push(path);
+        }
+    }
+    Ok(files)
 }
 
 /// Lists all subdirectories in a directory.
@@ -31,10 +37,15 @@ pub fn list_files(dir: &Path) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing a `Vec<PathBuf>` of directory paths, or an `io::Error`
 pub fn list_directories(dir: &Path) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    fs::read_dir(dir)?
-        .map(|entry| entry.map(|e| e.path()))
-        .filter(|p| p.as_ref().map_or(true, |p| p.is_dir()))
-        .collect()
+    let mut dirs = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_dir() {
+            dirs.push(path);
+        }
+    }
+    Ok(dirs)
 }
 
 /// Recursively lists all files and directories in a directory tree.
@@ -73,7 +84,18 @@ pub fn list_all_recursive(dir: &Path) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing a `Vec<PathBuf>` of matching file paths, or an `io::Error`
 pub fn find_by_extension(dir: &Path, ext: &str) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    unimplemented!()
+    let mut results = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_dir() {
+            let mut sub_results = find_by_extension(&path, ext)?;
+            results.append(&mut sub_results);
+        } else if path.extension().map_or(false, |e| e == ext) {
+            results.push(path);
+        }
+    }
+    Ok(results)
 }
 
 /// Finds all files or directories matching a name exactly (recursive).
@@ -88,7 +110,19 @@ pub fn find_by_extension(dir: &Path, ext: &str) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing a `Vec<PathBuf>` of matching paths, or an `io::Error`
 pub fn find_by_name(dir: &Path, name: &str) -> io::Result<Vec<PathBuf>> {
     // TODO: Implement this function
-    unimplemented!()
+    let mut results = Vec::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.file_name().map_or(false, |n| n == name) {
+            results.push(path.clone());
+        }
+        if path.is_dir() {
+            let mut sub_results = find_by_name(&path, name)?;
+            results.append(&mut sub_results);
+        }
+    }
+    Ok(results)
 }
 
 /// Calculates the total size of all files in a directory tree.
@@ -102,7 +136,17 @@ pub fn find_by_name(dir: &Path, name: &str) -> io::Result<Vec<PathBuf>> {
 /// A `Result` containing the total size in bytes, or an `io::Error`
 pub fn calculate_dir_size(dir: &Path) -> io::Result<u64> {
     // TODO: Implement this function
-    unimplemented!()
+    let mut total_size = 0;
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_dir() {
+            total_size += calculate_dir_size(&path)?;
+        } else {
+            total_size += entry.metadata()?.len();
+        }
+    }
+    Ok(total_size)
 }
 
 /// Counts all files (not directories) in a directory tree recursively.
@@ -116,7 +160,17 @@ pub fn calculate_dir_size(dir: &Path) -> io::Result<u64> {
 /// A `Result` containing the file count, or an `io::Error`
 pub fn count_files_recursive(dir: &Path) -> io::Result<usize> {
     // TODO: Implement this function
-    unimplemented!()
+    let mut count = 0;
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_dir() {
+            count += count_files_recursive(&path)?;
+        } else {
+            count += 1;
+        }
+    }
+    Ok(count)
 }
 
 pub fn main() {
