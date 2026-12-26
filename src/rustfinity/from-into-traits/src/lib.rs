@@ -7,8 +7,18 @@ pub struct Celsius(pub f64);
 pub struct Fahrenheit(pub f64);
 
 // TODO: Implement From<Celsius> for Fahrenheit
+impl From<Celsius> for Fahrenheit {
+    fn from(value: Celsius) -> Self {
+        Self((value.0 - 32.0) * 5.0 / 9.0)
+    }
+}
 
 // TODO: Implement From<Fahrenheit> for Celsius
+impl From<Fahrenheit> for Celsius {
+    fn from(value: Fahrenheit) -> Self {
+        Self(value.0 * 9.0 / 5.0 + 32.0)
+    }
+}
 
 /// An RGB color with red, green, and blue components.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
