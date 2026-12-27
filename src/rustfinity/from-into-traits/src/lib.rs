@@ -9,14 +9,14 @@ pub struct Fahrenheit(pub f64);
 // TODO: Implement From<Celsius> for Fahrenheit
 impl From<Celsius> for Fahrenheit {
     fn from(value: Celsius) -> Self {
-        Self((value.0 - 32.0) * 5.0 / 9.0)
+        Self(value.0 * 9.0 / 5.0 + 32.0)
     }
 }
 
 // TODO: Implement From<Fahrenheit> for Celsius
 impl From<Fahrenheit> for Celsius {
     fn from(value: Fahrenheit) -> Self {
-        Self(value.0 * 9.0 / 5.0 + 32.0)
+        Self((value.0 - 32.0) * 5.0 / 9.0)
     }
 }
 
@@ -35,7 +35,7 @@ pub struct HexColor(pub String);
 // TODO: Implement From<Rgb> for HexColor
 impl From<Rgb> for HexColor {
     fn from(value: Rgb) -> Self {
-        Self(format!("RGB({}, {}, {})", value.r, value.g, value.b))
+        Self(format!("#{:02X}{:02X}{:02X}", value.r, value.g, value.b))
     }
 }
 
@@ -46,11 +46,16 @@ pub struct Email(pub String);
 // TODO: Implement From<&str> for Email
 impl From<&str> for Email {
     fn from(value: &str) -> Self {
-        Self(format!("{value}"))
+        Self(value.to_string())
     }
 }
 
 // TODO: Implement From<String> for Email
+impl From<String> for Email {
+    fn from(value: String) -> Self {
+        Self(value)
+    }
+}
 
 /// A point in 2D space.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -68,6 +73,15 @@ pub struct Point3D {
 }
 
 // TODO: Implement From<Point2D> for Point3D
+impl From<Point2D> for Point3D {
+    fn from(value: Point2D) -> Self {
+        Self {
+            x: value.x,
+            y: value.y,
+            z: 0.0,
+        }
+    }
+}
 
 /// A generic wrapper that can hold any value.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,11 +91,16 @@ impl<T> Wrapper<T> {
     /// Unwraps the value, consuming the wrapper.
     pub fn into_inner(self) -> T {
         // TODO: Return the inner value
-        unimplemented!()
+        self.0
     }
 }
 
 // TODO: Implement From<T> for Wrapper<T>
+impl<T> From<T> for Wrapper<T> {
+    fn from(value: T) -> Self {
+        Self(value)
+    }
+}
 
 pub fn main() {
     // Temperature conversion example
