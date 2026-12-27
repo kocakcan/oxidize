@@ -33,12 +33,22 @@ pub struct Rgb {
 pub struct HexColor(pub String);
 
 // TODO: Implement From<Rgb> for HexColor
+impl From<Rgb> for HexColor {
+    fn from(value: Rgb) -> Self {
+        Self(format!("RGB({}, {}, {})", value.r, value.g, value.b))
+    }
+}
 
 /// An email address wrapper.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Email(pub String);
 
 // TODO: Implement From<&str> for Email
+impl From<&str> for Email {
+    fn from(value: &str) -> Self {
+        Self(format!("{value}"))
+    }
+}
 
 // TODO: Implement From<String> for Email
 
