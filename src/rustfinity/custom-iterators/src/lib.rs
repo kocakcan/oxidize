@@ -3,13 +3,24 @@
 /// The sequence starts with 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, ...
 pub struct Fibonacci {
     // TODO: Add fields
+    current: u64,
+    next: u64,
 }
 
 impl Fibonacci {
     /// Creates a new Fibonacci iterator starting from 0.
     pub fn new() -> Self {
         // TODO: Implement this function
-        todo!()
+        Self {
+            current: 0,
+            next: 1,
+        }
+    }
+}
+
+impl Default for Fibonacci {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -18,7 +29,10 @@ impl Iterator for Fibonacci {
 
     fn next(&mut self) -> Option<Self::Item> {
         // TODO: Implement this function
-        todo!()
+        let value = self.current;
+        self.current = self.next;
+        self.next = value.saturating_add(self.next);
+        Some(value)
     }
 }
 
@@ -27,6 +41,9 @@ impl Iterator for Fibonacci {
 /// Supports both positive and negative steps for ascending and descending ranges.
 pub struct StepRange {
     // TODO: Add fields
+    current: i32,
+    end: i32,
+    step: i32,
 }
 
 impl StepRange {
@@ -39,7 +56,11 @@ impl StepRange {
     /// * `step` - The step size (positive or negative)
     pub fn new(start: i32, end: i32, step: i32) -> Self {
         // TODO: Implement this function
-        todo!()
+        Self {
+            current: start,
+            end,
+            step,
+        }
     }
 }
 
@@ -48,7 +69,23 @@ impl Iterator for StepRange {
 
     fn next(&mut self) -> Option<Self::Item> {
         // TODO: Implement this function
-        todo!()
+        if self.step == 0 {
+            return None;
+        }
+
+        let in_bounds = if self.step > 0 {
+            self.current < self.end
+        } else {
+            self.current > self.end
+        };
+
+        if in_bounds {
+            let value = self.current;
+            self.current += self.step;
+            Some(value)
+        } else {
+            None
+        }
     }
 }
 
