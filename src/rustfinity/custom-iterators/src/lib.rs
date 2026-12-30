@@ -92,7 +92,9 @@ impl Iterator for StepRange {
 /// An iterator that cycles through a slice a fixed number of times.
 pub struct CycleN<T> {
     // TODO: Add fields
-    _marker: std::marker::PhantomData<T>,
+    items: Vec<T>,
+    current_index: usize,
+    remaining_cycles: usize,
 }
 
 impl<T: Clone> CycleN<T> {
@@ -102,9 +104,13 @@ impl<T: Clone> CycleN<T> {
     ///
     /// * `items` - The slice of items to cycle through
     /// * `times` - How many complete cycles to perform
-    pub fn new(_items: &[T], _times: usize) -> Self {
+    pub fn new(items: &[T], times: usize) -> Self {
         // TODO: Implement this function
-        todo!()
+        Self {
+            items: items.to_vec(),
+            current_index: 0,
+            remaining_cycles: times,
+        }
     }
 }
 
@@ -113,7 +119,18 @@ impl<T: Clone> Iterator for CycleN<T> {
 
     fn next(&mut self) -> Option<Self::Item> {
         // TODO: Implement this function
-        todo!()
+        if self.items.is_empty() || self.remaining_cycles == 0 {
+            return None;
+        }
+
+        let value = self.items[self.current_index].clone();
+        self.current_index += 1;
+
+        if self.current_index >= self.items.len() {
+            self.current_index = 0;
+            self.remaining_cycles -= 1;
+        }
+        Some(value)
     }
 }
 
