@@ -143,13 +143,16 @@ impl<T: Clone> Iterator for CycleN<T> {
 /// The sequence stops when it reaches 1.
 pub struct Collatz {
     // TODO: Add fields
+    current: Option<u64>,
 }
 
 impl Collatz {
     /// Creates a new Collatz iterator starting from the given number.
     pub fn new(start: u64) -> Self {
         // TODO: Implement this function
-        todo!()
+        Self {
+            current: if start == 0 { None } else { Some(start) },
+        }
     }
 }
 
@@ -158,7 +161,16 @@ impl Iterator for Collatz {
 
     fn next(&mut self) -> Option<Self::Item> {
         // TODO: Implement this function
-        todo!()
+        let value = self.current?;
+
+        if value == 1 {
+            self.current = None;
+        } else if value % 2 == 0 {
+            self.current = Some(value / 2);
+        } else {
+            self.current = Some(value * 3 + 1);
+        }
+        Some(value)
     }
 }
 
